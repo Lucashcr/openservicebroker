@@ -1,3 +1,6 @@
+from datetime import UTC, datetime
+from functools import partial
+import json
 import logging
 import os
 from pathlib import Path
@@ -10,15 +13,25 @@ import pydantic
 from models import MessageModel
 
 
+def event_callback(event_data, event_list):
+    event_list.append(event_data)
+
+
+def status_callback(status_data, runner_config):
+    status_data.update({
+        "timestamp": datetime.now(tz=UTC).isoformat()
+    })
+    print(status_data)
+
+
 BASE_DIR = Path.cwd().absolute()
 
 def callback(ch, method, properties, body):
     global BASE_DIR
 
-    logging.debug(f"Recieved body: {body}")
     try:
         message = MessageModel.model_validate_json(body)
-        logging.debug(f" Processed message: {message}")
+        logging.debug("Message processed")
 
         envvars = {
             "DOCKER_ENVIRONMENT": os.getenv("DOCKER_ENVIRONMENT", ""),
@@ -38,7 +51,9 @@ def callback(ch, method, properties, body):
         playbook_roles_path = playbook_path.parent / "roles"
         base_roles_path = BASE_DIR.parent / "apbs/roles"
 
-        result = ansible_runner.run(
+        events = []
+
+        runner = ansible_runner.run(
             private_data_dir="/tmp/ansible-runner",
             playbook=str(playbook_path),
             extravars={
@@ -48,13 +63,27 @@ def callback(ch, method, properties, body):
             envvars=envvars,
             roles_path=[str(playbook_roles_path), str(base_roles_path)],
             verbosity=int(os.getenv("ANSIBLE_VERBOSITY", 0)),
-            quiet=bool(os.getenv("ANSIBLE_QUIET", False)),
+            quiet=bool(os.getenv("ANSIBLE_QUIET", True)),
             inventory="localhost",
+            event_handler=partial(event_callback, event_list=events),
+            status_handler=status_callback,
         )
 
-        result = cast(ansible_runner.Runner, result)
-        hostvars = result.get_fact_cache('localhost')
-        print(hostvars.get("outputs"))
+        runner = cast(ansible_runner.Runner, runner)
+        outputs = runner.get_fact_cache('localhost').get("outputs", {})
+
+        results = {
+            "_id": runner.config.ident,
+            "service_id": message.service_id,
+            "instance_id": str(message.instance_id),
+            "playbook": runner.config.playbook,
+            "stats": runner.stats,
+            "inputs": message.parameters,
+            "outputs": outputs,
+            "events": events,
+        }
+
+        print(json.dumps(results))
     except pydantic.ValidationError as e:
         errors = e.errors()
         logging.error(f"Error processing message: {errors}")
