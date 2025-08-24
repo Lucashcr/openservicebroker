@@ -1,0 +1,15 @@
+- name: Provisioning
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  roles:
+    - role: docker
+      vars:
+        docker_actions:
+          - "image/pull"
+          - "container/run"
+        docker_container_name: "nginx-{{ instance_id }}"
+        docker_image_name: "nginx"
+        docker_image_tag: "1.29.1"
+        docker_published_ports: ["80:80"]

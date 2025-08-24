@@ -1,13 +1,13 @@
 ---
-- name: Debugging setted environment
-  ansible.builtin.debug:
-    msg: "Docker environment: {{ docker_environment }}"
+- name: Stop if Docker environment is not defined
+  ansible.builtin.fail:
+    msg: "Docker environment is not defined"
+  when: docker_environment is undefined
 
 - name: Configure Docker environment
   ansible.builtin.include_tasks: "{{ docker_environment }}/configure.yml"
   when: docker_environment != 'local'
 
 - name: Include Docker tasks from environment
-  ansible.builtin.include_tasks:
-    "{{ docker_environment }}/{{ item }}.yml"
+  ansible.builtin.include_tasks: "{{ docker_environment }}/{{ item }}.yml"
   loop: "{{ docker_actions | default([docker_action], true) | default([], true) }}"

@@ -8,4 +8,4 @@
       vars:
         docker_actions:
           - "container/rm"
-        docker_container_name: "{{ container_name }}"
+        docker_container_name: "nginx-{{ instance_id }}"
