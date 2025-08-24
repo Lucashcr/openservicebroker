@@ -4,3 +4,10 @@
     name: "{{ docker_container_name }}"
     image: "{{ docker_image_name }}:{{ docker_image_tag }}"
     published_ports: "{{ docker_published_ports }}"
+
+- name: Set output variable
+  ansible.builtin.set_fact:
+    cacheable: true
+    outputs:
+      container_name: "{{ docker_container_name }}"
+      published_ports: "{{ docker_published_ports }}"
