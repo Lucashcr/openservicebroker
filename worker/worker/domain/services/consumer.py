@@ -10,7 +10,7 @@ from typing import cast
 import ansible_runner
 import pydantic
 
-from models import MessageModel
+from worker.domain.models.message import MessageModel
 
 
 def event_callback(event_data, event_list):
@@ -29,10 +29,11 @@ if not os.path.exists("/tmp/ansible-runner"):
     os.mkdir("/tmp/ansible-runner")
 
 
-BASE_DIR = Path.cwd().absolute()
+DEBUG = True # bool(os.getenv("DEBUG", False))
+VOLUMES_DIR = Path.cwd().absolute().parent if DEBUG else Path("/volumes")
 
 def callback(ch, method, properties, body):
-    global BASE_DIR
+    global VOLUMES_DIR
 
     try:
         message = MessageModel.model_validate_json(body)
@@ -52,9 +53,9 @@ def callback(ch, method, properties, body):
 
         offer, major = m.groups()
 
-        playbook_path = BASE_DIR.parent / f"apbs/{offer}/v{major}/{message.job}.yml"
+        playbook_path = VOLUMES_DIR / f"apbs/{offer}/v{major}/{message.job}.yml"
         playbook_roles_path = playbook_path.parent / "roles"
-        base_roles_path = BASE_DIR.parent / "apbs/roles"
+        base_roles_path = VOLUMES_DIR / "apbs/roles"
 
         events = []
 
