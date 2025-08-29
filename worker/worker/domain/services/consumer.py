@@ -31,7 +31,7 @@ if not os.path.exists("/tmp/ansible-runner"):
     os.mkdir("/tmp/ansible-runner")
 
 
-DEBUG = True # bool(os.getenv("DEBUG", False))
+DEBUG = bool(os.getenv("DEBUG", False))
 VOLUMES_DIR = Path.cwd().absolute().parent if DEBUG else Path("/volumes")
 
 def callback(ch, method, properties, body):

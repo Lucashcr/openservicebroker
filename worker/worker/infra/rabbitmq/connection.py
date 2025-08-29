@@ -4,13 +4,14 @@ import pika
 
 
 credentials = pika.PlainCredentials(
-    username=os.getenv("RABBITMQ_USERNAME", "devadmin"),
-    password=os.getenv("RABBITMQ_PASSWORD", "devpassword"),
+    username=os.getenv("RABBITMQ_USERNAME", ""),
+    password=os.getenv("RABBITMQ_PASSWORD", ""),
 )
 
 connection = pika.BlockingConnection(
     pika.ConnectionParameters(
-        host=os.getenv("RABBITMQ_HOST", "localhost"),
+        host=os.getenv("RABBITMQ_HOST", ""),
+        port=os.getenv("RABBITMQ_PORT", ""),
         credentials=credentials,
     )
 )
