@@ -1,6 +1,5 @@
 from datetime import UTC, datetime
 from functools import partial
-import json
 import logging
 import os
 from pathlib import Path
@@ -11,6 +10,8 @@ import ansible_runner
 import pydantic
 
 from worker.domain.models.message import MessageModel
+from worker.domain.models.status import StatusModel
+from worker.domain.services.publisher import publish_status
 
 
 def event_callback(event_data, event_list):
@@ -18,11 +19,12 @@ def event_callback(event_data, event_list):
 
 
 def status_callback(status_data, runner_config, operation_id):
-    status_data.update({
-        "timestamp": datetime.now(tz=UTC).isoformat(),
-        "operation_id": operation_id,
-    })
-    print(status_data)
+    status_message = StatusModel(
+        operation_id=operation_id,
+        timestamp=datetime.now(tz=UTC),
+        status=status_data["status"],
+    )
+    publish_status(status_message)
 
 
 if not os.path.exists("/tmp/ansible-runner"):
@@ -90,7 +92,7 @@ def callback(ch, method, properties, body):
             "events": events,
         }
 
-        print(json.dumps(results))
+        # print(json.dumps(results))
     except pydantic.ValidationError as e:
         errors = e.errors()
         logging.error(f"Error processing message: {errors}")

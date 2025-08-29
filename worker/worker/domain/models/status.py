@@ -1,8 +1,9 @@
-from typing import Literal
+from datetime import datetime
 from uuid import UUID
 from pydantic import BaseModel
 
 
 class StatusModel(BaseModel):
     operation_id: UUID
-    status: Literal['']
+    status: str
+    timestamp: datetime
