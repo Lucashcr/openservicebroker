@@ -25,6 +25,10 @@ def status_callback(status_data, runner_config, operation_id):
     print(status_data)
 
 
+if not os.path.exists("/tmp/ansible-runner"):
+    os.mkdir("/tmp/ansible-runner")
+
+
 BASE_DIR = Path.cwd().absolute()
 
 def callback(ch, method, properties, body):

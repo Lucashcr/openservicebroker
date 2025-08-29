@@ -5,10 +5,6 @@ import pika
 from consumer import callback
 
 
-if not os.path.exists("/tmp/ansible-runner"):
-    os.mkdir("/tmp/ansible-runner")
-
-
 credentials = pika.PlainCredentials(
     username=os.getenv("RABBITMQ_USERNAME", "devadmin"),
     password=os.getenv("RABBITMQ_PASSWORD", "devpassword"),
