@@ -17,9 +17,10 @@ def event_callback(event_data, event_list):
     event_list.append(event_data)
 
 
-def status_callback(status_data, runner_config):
+def status_callback(status_data, runner_config, operation_id):
     status_data.update({
-        "timestamp": datetime.now(tz=UTC).isoformat()
+        "timestamp": datetime.now(tz=UTC).isoformat(),
+        "operation_id": operation_id,
     })
     print(status_data)
 
@@ -47,7 +48,7 @@ def callback(ch, method, properties, body):
 
         offer, major = m.groups()
 
-        playbook_path = BASE_DIR.parent / f"apbs/{offer}/v{major}/{message.operation}.yml"
+        playbook_path = BASE_DIR.parent / f"apbs/{offer}/v{major}/{message.job}.yml"
         playbook_roles_path = playbook_path.parent / "roles"
         base_roles_path = BASE_DIR.parent / "apbs/roles"
 
@@ -66,7 +67,7 @@ def callback(ch, method, properties, body):
             quiet=bool(os.getenv("ANSIBLE_QUIET", True)),
             inventory="localhost",
             event_handler=partial(event_callback, event_list=events),
-            status_handler=status_callback,
+            status_handler=partial(status_callback, operation_id=message.operation_id),
         )
 
         runner = cast(ansible_runner.Runner, runner)
@@ -76,6 +77,7 @@ def callback(ch, method, properties, body):
             "_id": runner.config.ident,
             "service_id": message.service_id,
             "instance_id": str(message.instance_id),
+            "operation_id": str(message.operation_id),
             "playbook": runner.config.playbook,
             "stats": runner.stats,
             "inputs": message.parameters,
