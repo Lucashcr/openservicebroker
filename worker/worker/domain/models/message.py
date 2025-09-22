@@ -8,8 +8,8 @@ class MessageModel(BaseModel):
     plan_id: str = "default"
     instance_id: UUID
     operation_id: UUID
-    job: str
+    operation: str
     parameters: Optional[dict[str, Any]] = {}
 
     def __str__(self) -> str:
-        return f"MessageModel(service_id={self.service_id}, plan_id={self.plan_id}, instance_id={self.instance_id}, job={self.job})"
+        return f"MessageModel(service_id={self.service_id}, plan_id={self.plan_id}, instance_id={self.instance_id}, operation={self.operation})"

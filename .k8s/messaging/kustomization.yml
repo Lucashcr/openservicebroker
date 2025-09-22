@@ -1,7 +1,4 @@
-namespace: messaging
-
 resources:
-  - namespace.yml
   - rabbitmq/deployment.yml
   - rabbitmq/clusterip.yml
   - rabbitmq/nodeport.yml

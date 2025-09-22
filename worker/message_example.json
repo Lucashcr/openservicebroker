@@ -1,0 +1,7 @@
+{
+  "service_id": "nginx-v1",
+  "plan_id": "default",
+  "instance_id": "5f37dd58-8943-4884-9126-05b06b371f81",
+  "job": "provision",
+  "operation_id": "79b25ede-da5a-47fd-93d2-1e6b2299398a"
+}

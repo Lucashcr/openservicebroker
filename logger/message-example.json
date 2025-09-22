@@ -1,0 +1,8 @@
+{
+    "timestamp": "2025-07-27T00:00:00Z",
+    "serviceName": "worker02",
+    "job": "Provision-Postgresql",
+    "level": "DEBUG",
+    "line": "Provisioned successfuly",
+    "metadata": {"operationID": "teste123"}
+}

@@ -55,7 +55,10 @@ def callback(ch, method, properties, body):
 
         offer, major = m.groups()
 
-        playbook_path = VOLUMES_DIR / f"apbs/{offer}/v{major}/{message.job}.yml"
+        playbook_path = VOLUMES_DIR / f"apbs/{offer}/v{major}/{message.operation}.yml"
+        if not playbook_path.exists():
+            logging.error(f"Operation {message.operation} does not exists")
+
         playbook_roles_path = playbook_path.parent / "roles"
         base_roles_path = VOLUMES_DIR / "apbs/roles"
 

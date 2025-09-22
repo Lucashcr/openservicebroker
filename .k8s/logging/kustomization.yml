@@ -1,7 +1,4 @@
-namespace: logging
-
 resources:
-  - namespace.yml
   - grafana/deployment.yml
   - grafana/service.yml
   - grafana/pvc.yml
